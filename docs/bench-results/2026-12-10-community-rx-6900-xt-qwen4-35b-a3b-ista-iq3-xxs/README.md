@@ -63,6 +63,24 @@ Cache hit over the follow-up turns: 69.1 % (69.1-69.2); earlier-turn tokens read
 
 Per-request data: `results.json`. Engine log lines from the start: `engine-log-excerpt.txt` (when this run started the server).
 
+## Long-context decode (256+ tokens, not the 24-token rows above)
+
+`tools/strata_bench.py` asks the 4K/16K/32K prompts for 24 new tokens only, so its summary marks decode as "not
+measured" there — 24 tokens are three MTP windows and the first token after a long prefill dominates them. To get a
+decode figure that means something at depth, these six requests were sent separately (the same live server, thinking
+off, `temperature 0`, `max_tokens 320`). Every prompt starts with a unique tag, so no run reuses another's prefix:
+`reused_tokens` was 0 in all six.
+
+| Prompt | Prompt tokens | Prefill tok/s | Generated | Decode tok/s, median (runs) |
+| --- | ---: | --- | ---: | --- |
+| 24K | 23,991 (23,988-23,992) | 2,018 (1,998-2,054) | 320 (320-320) | 88.8 (87.6, 108.0, 87.6) |
+| 47K | 46,888 (46,887-46,890) | 1,788 (1,198-1,873) | 320 (320-320) | 84.8 (104.3, 76.6, 84.8) |
+
+Decode falls from 88.8 tok/s at about 24K to 84.8 at about 47K (-4.5%); prefill from 2,018 to 1,788 (-11%). The
+spread inside a row is large (decode 76.6 to 104.3, prefill 1,198 to 1,873) — three runs on a card that also drives
+the desktop, so treat a single number as indicative and the pair of rows as the finding. MTP accepted 60-83 % of its
+drafts in these runs.
+
 ## Correctness and limitations
 
 Not measured: this is a speed suite. The conversation uses the model's own replies, so token counts differ a little between runs. Machine details come from the server, `nvidia-smi`/`rocm-smi` and the OS; background load is not recorded. Total time of the suite: 141 s.
