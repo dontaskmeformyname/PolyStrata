@@ -18,12 +18,10 @@ does not record.
   was nonconforming for exactly that reason; I added a `terminal/COMMIT` file with the tag's commit and ran the
   standard suite again on the same server config. That second run is this report. The first one is not submitted.
 
-## Hardware details the report does not see
+## Conditions the report does not see
 
-- The card sits on a PCIe riser, for this run outside the case (the card next to it). The link ran at **16 GT/s x16 (PCIe 4.0)** for the whole
-  run, with 0 corrected AER errors on the card's upstream switch port and the GPU before and after.
 - The desktop is rendered on the CPU's iGPU (Radeon 610M) and the monitor is plugged into the iGPU; the RX 7900 XTX
-  drives no display. That matters on this machine, see below.
+  drives no display and runs nothing else.
 
 ## Sanity checks: 10 of 12
 
@@ -55,25 +53,15 @@ The labels cut the text by characters and come out under the real prompt size; t
 
 ## Same-day `tools/strata_bench.py` runs (not part of the protocol)
 
-[strata-bench/](strata-bench/) holds three summaries of `strata_bench.py --runs 3 --long` series on this PC
-(the same model, `--conversation-cache-mib 0`, two passes in mirrored order, medians). With the run config above
-(arm "A MTP+HEAD2"), poly.13, link at 16 GT/s and the display on the iGPU:
+[strata-bench/](strata-bench/) holds the summary of a `strata_bench.py --runs 3 --long` series on this PC the same
+day (the same model, `--conversation-cache-mib 0`, two passes in mirrored order, medians). With the run config above
+(arm "A MTP+HEAD2"), poly.13:
 
 | Prompt 4K | Prompt 16K | Prompt 32K | Short chat | Agent session | Drafts kept |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 3,630 | 3,587 | 3,548 | 175.1 | 175.7 | 70.8 % |
 
-Two conditions of the same PC, measured because they happened, not as a designed study:
-
-- **Display on the RX 7900 XTX.** With the monitor on the dGPU's HDMI port (the iGPU still rendering, the frames
-  copied to the dGPU), the same arm wrote 153.3 in a short chat and 149.6 in an agent session, 12 % and 15 % less,
-  and read 3,211 at 4K (−12 %). Link 16 GT/s in both series.
-- **Link at 2.5 GT/s.** With the same riser routed inside the case, the link trained at 2.5 GT/s x16 only. poly.12 (`461eeedf3`) with the same
-  tools: 2,654 → 3,499 at 4K (the 2.5 GT/s run is 24 % slower), 3,192 → 3,385 at 16K (6 %), 159.7 → 163.9 in a short
-  chat (3 %), 172.4 → 175.0 in an agent session (1.5 %); restoring a parked 4.3K-token conversation took 70 ms
-  against 25 ms. The two series are a day apart, with a reboot and the card moved out of the case (same riser) between them.
-
-The summaries also hold a drafter comparison on poly.13 (`--dmtp` with Piggy12/Qwen4-35B-A3B-dmtp, DFlash2 with
+The summary also holds a drafter comparison on poly.13 (`--dmtp` with Piggy12/Qwen4-35B-A3B-dmtp, DFlash2 with
 RadixArk/Qwen4-35B-A3B-Dflash2, MTP with `--draft-vocab-file` and `--draft-head-q4`); none was faster than the run
 config above on this card. That is one card and one model; I report it, I did not look for the cause.
 
